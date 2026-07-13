@@ -230,6 +230,7 @@
 
     <div id="lightning-flash" class="lightning-flash"></div>
 
+    <!-- 1. 인트로 및 스토리 화면 -->
     <div id="intro-screen">
         <div class="castle-container">
             <svg class="castle-svg" viewBox="0 0 100 60">
@@ -251,6 +252,7 @@
         <button class="start-btn" onclick="enterMagicSchool()">방어전 시작하기 (START)</button>
     </div>
 
+    <!-- 2. 메인 게임 화면 -->
     <div id="game-screen">
         <div class="top-navbar">
             <h2 style="margin: 0; color: #00fff0; text-shadow: 0 0 10px rgba(0,255,240,0.3);">🧙‍♂️ 대마법사 방어 기지</h2>
@@ -260,6 +262,7 @@
             </div>
         </div>
 
+        <!-- 여왕의 비밀 칙령 미션 전광판 (평균 m 제어) -->
         <div class="mission-ticker">
             <div>
                 <span class="mission-tag">여왕의 칙령 미션</span>
@@ -269,6 +272,7 @@
         </div>
         
         <div class="game-container">
+            <!-- 왼쪽: 시뮬레이터 -->
             <div class="simulator-panel">
                 <div class="tab-menu">
                     <button id="btn-mode1" class="tab-btn active" onclick="switchMode(1)">1단계: 얇은 바늘 (적중률 0% 도전)</button>
@@ -280,6 +284,7 @@
                 </div>
 
                 <div class="sky-canvas" id="sky" onmousedown="handleCanvasMouseDown(event)" onmousemove="handleCanvasMouseMove(event)" onmouseup="handleCanvasMouseUp()">
+                    <!-- 여왕의 지령(평균) 지점을 안내하는 빨간 가이드 바늘 -->
                     <div id="magic-needle" class="needle" style="left: 50%;">
                         <div id="needle-text" class="needle-label">50.0</div>
                     </div>
@@ -297,12 +302,13 @@
                     <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span>
                 </div>
 
+                <!-- 아이디어 1: 기후 변화 시스템 (표준편차 σ 조절기) -->
                 <div class="climate-selector">
                     <span style="font-weight:bold; font-size:0.9rem; color:#ffaa00;">🌀 마법 기후 상태 조절 (표준편차 변경)</span>
                     <div class="climate-options">
-                        <button id="climate-low" class="climate-btn" onclick="setClimate(5)">온화한 바람 (σ=5 : 밀집도 극상)</button>
+                        <button id="climate-low" class="climate-btn" onclick="setClimate(5)">온화한 바람 (σ=5 : 중심 밀집도 극상)</button>
                         <button id="climate-mid" class="climate-btn active" onclick="setClimate(12)">일반 기후 (σ=12 : 기본 분포)</button>
-                        <button id="climate-high" class="climate-btn" onclick="setClimate(25)">예측불가 카오스 (σ=25 : 대확산)</button>
+                        <button id="climate-high" class="climate-btn" onclick="setClimate(25)">예측불가 카오스 (σ=25 : 대확산 소용돌이)</button>
                     </div>
                 </div>
 
@@ -313,6 +319,7 @@
                 </div>
             </div>
 
+            <!-- 오른쪽: 데이터 대시보드 -->
             <div class="dashboard-panel">
                 <h3 style="margin-top: 0; color: #ff3366;">📊 실시간 마법 관측 보고서</h3>
                 
@@ -357,7 +364,7 @@
                 <div class="chart-container">
                     <svg class="chart-svg" id="chart-svg">
                         <line x1="0" y1="160" x2="100%" y2="160" stroke="#333" stroke-width="2"/>
-                        <path id="theory-curve" d="" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-dasharray="3"/>
+                        <path id="theory-curve" d="" fill="none" stroke="rgba(0, 255, 240, 0.6)" stroke-width="2" stroke-dasharray="3"/>
                         <g id="bars-group"></g>
                     </svg>
                 </div>
@@ -365,12 +372,14 @@
         </div>
     </div>
 
+    <!-- 보상 팝업 -->
     <div id="reward-popup">
         <h2 style="color:#ffaa00; margin-top:0;">🎉 성벽 방어 성공!</h2>
         <p id="reward-text" style="font-size:1.1rem; line-height: 1.5; text-align: left; max-width: 400px; margin: 15px auto; white-space: pre-wrap;"></p>
         <button class="start-btn" style="padding: 6px 20px; font-size: 1rem;" onclick="closeRewardPopup()">확인</button>
     </div>
 
+    <!-- 3. 마법 상점 모달 -->
     <div id="shop-modal">
         <div class="shop-content">
             <div class="shop-header">
@@ -383,11 +392,13 @@
                 <button id="tab-btn-avatar" class="shop-tab-btn" onclick="switchShopTab('avatar')">🧙‍♂️ 아바타 꾸미기 섹션</button>
             </div>
             <div class="shop-body">
+                <!-- 장막 상점 -->
                 <div id="shop-sec-barrier" class="shop-section active">
                     <p style="color:#aaa; font-size:0.85rem; margin-top:0;">* 수학의 법칙: 모양이 차지하는 내부 고유 넓이 비율비가 클수록 더 정밀한 고대 마법이 소요되어 비용이 비쌉니다!</p>
                     <div class="item-grid" id="barrier-item-grid"></div>
                 </div>
                 
+                <!-- 아바타 상점 -->
                 <div id="shop-sec-avatar" class="shop-section">
                     <div class="avatar-workshop">
                         <div class="avatar-canvas-box">
@@ -416,9 +427,9 @@
         let barrierLeft = 0;
         let barrierWidth = 0;
         
-        // 정규분포 변수 (아이디어 1 & 2 핵심 변수)
-        let currentMean = 50;       // 평균 (m)
-        let currentStdDev = 12;     // 표준편차 (σ)
+        // 정규분포 실시간 핵심 제어 변수
+        let currentMean = 50;       // 여왕의 칙령 (평균 m)
+        let currentStdDev = 12;     // 마법 기후 (표준편차 σ)
         let currentMissionName = "중앙 성문 수호";
 
         const bucketCount = 50;
@@ -447,7 +458,7 @@
         window.onload = function() {
             updateDiamondDisplay();
             drawTheoryCurve();
-            generateNewMission(); // 시작 시 무작위 칙령 부여
+            generateNewMission(); 
             setInterval(() => {
                 if(document.getElementById('intro-screen').style.display !== 'none') {
                     triggerIntroLightning();
@@ -468,10 +479,11 @@
                 gameScreen.style.display = 'block';
                 void gameScreen.offsetWidth;
                 gameScreen.classList.add('show');
+                drawTheoryCurve();
             }, 500);
         }
 
-        // 아이디어 2: 여왕의 비밀 칙령 (평균 무작위 이동 미션)
+        // 아이디어 2: 여왕의 비밀 칙령 미션 (평균 m 무작위 변경)
         function generateNewMission() {
             const missions = [
                 { name: "좌측 목탑 방어구역 사수", mean: 25 },
@@ -482,10 +494,9 @@
             currentMean = randMission.mean;
             currentMissionName = randMission.name;
             
-            // 전광판 업데이트
             document.getElementById('mission-text').innerText = `🏰 미션: ${currentMissionName}! (번개 중심지 지점: ${currentMean}.0)`;
             
-            // 바늘 위치 및 라벨 실시간 연동 업데이트
+            // 빨간 가이드 바늘 위치 동적 업데이트
             const needle = document.getElementById('magic-needle');
             needle.style.left = `${currentMean}%`;
             document.getElementById('needle-text').innerText = `${currentMean}.0`;
@@ -498,7 +509,7 @@
             resetStats();
         }
 
-        // 아이디어 1: 기후 상태 조절 (표준편차 조절 함수)
+        // 아이디어 1: 마법 기후 상태 조절 (표준편차 σ 변경)
         function setClimate(stdDev) {
             currentStdDev = stdDev;
             document.getElementById('climate-low').classList.toggle('active', stdDev === 5);
@@ -524,7 +535,7 @@
                 document.getElementById('row-needle-hits').style.display = 'flex';
                 document.getElementById('barrier-info-group').style.display = 'none';
             } else {
-                ins.innerHTML = "[2단계] **하늘 영역을 마우스로 좌우 드래그**하여 마법 장막을 펼치세요! 현재 기후와 미션 중심지를 고려하여 장막을 배치해야 최고의 적중률을 유도할 수 있습니다.";
+                ins.innerHTML = `[2단계] <strong>하늘 영역을 마우스로 좌우 드래그</strong>하여 마법 장막을 펼치세요! 현재 기후(σ=${currentStdDev})와 미션 중심지(${currentMean})에 맞춰 장막을 쳐야 최적의 방어가 가능합니다.`;
                 barrier.style.display = 'block';
                 needle.style.display = 'none';
                 document.getElementById('row-needle-hits').style.display = 'none';
@@ -538,7 +549,7 @@
             totalCasted = 0; needleHits = 0; barrierHits = 0;
             dataBuckets.fill(0);
             updateDashboard("-");
-            drawTheoryCurve(); // 기후와 미션이 변했으므로 이론 곡선 다시 그리기
+            drawTheoryCurve(); 
             updateChart();
         }
 
@@ -584,13 +595,13 @@
             return null;
         }
 
-        // 박스-뮬러 변환을 활용한 무작위 정규분포 난수 생성기 (m과 σ 반영)
+        // 박스-뮬러 변환 정규분포 난수 발생기 (수정: 현재 설정된 m과 σ를 정확히 연산)
         function getNormalRandom() {
             let u = 0, v = 0;
             while(u === 0) u = Math.random(); 
             while(v === 0) v = Math.random();
             let num = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-            num = num * currentStdDev + currentMean; // 미션 중심(mean)과 기후 퍼짐도(stdDev) 반영
+            num = num * currentStdDev + currentMean; // 핵심 연산 수정완료
             return Math.max(0, Math.min(100, num));
         }
 
@@ -618,12 +629,15 @@
                     lastPosVal = lPos;
                     totalCasted++;
                     
+                    // 히스토그램 버킷에 매핑 (0~100 사이 데이터를 50개 칸으로 분류)
                     let bIndex = Math.floor(lPos / (100 / bucketCount));
                     if(bIndex >= bucketCount) bIndex = bucketCount - 1;
+                    if(bIndex < 0) bIndex = 0;
                     dataBuckets[bIndex]++;
 
                     if(lPos === currentMean) { needleHits++; }
 
+                    // 장막 적중 판정 연산식 (캔버스 실제 픽셀 범위 기준 연산)
                     if(currentMode === 2 && barrierWidth > 0) {
                         const lPixelX = (lPos / 100) * rect.width;
                         if(lPixelX >= barrierLeft && lPixelX <= (barrierLeft + barrierWidth)) {
@@ -662,7 +676,7 @@
                 cY += segH; cX += (Math.random() - 0.5) * 25;
                 points.push(`${cX},${cY}`);
             }
-            points.push(`${targetX},h`);
+            points.push(`${targetX},${h}`);
             const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
             path.setAttribute("d", "M " + points.join(" L "));
             path.setAttribute("stroke", currentMode === 1 ? "#ff3366" : "#00fff0");
@@ -677,7 +691,7 @@
             
             if(typeof lastPos === 'number') {
                 document.getElementById('stat-last-pos').innerText = lastPos.toFixed(7);
-                document.getElementById('edu-pos-desc').innerHTML = `💡 <strong>좌표 해설:</strong> 최근 방어선에 낙하한 실제 번개 위치는 <strong>${lastPos.toFixed(7)}...</strong> 입니다. 현재 기후(표준편차= ${currentStdDev})와 미션(평균= ${currentMean})에 맞춰 데이터가 쌓이고 있습니다. 점(한 점)으로 맞추는 것은 불가능에 가까우므로 오직 <strong>구간 면적</strong>을 구성해야 번개를 효율적으로 붙잡을 수 있습니다!`;
+                document.getElementById('edu-pos-desc').innerHTML = `💡 <strong>좌표 해설:</strong> 최근 낙하한 번개 위치는 <strong>${lastPos.toFixed(7)}...</strong> 입니다. 현재 기후(표준편차= ${currentStdDev})와 여왕의 지령(평균= ${currentMean}) 조건 하에 데이터가 생성되고 있습니다. 연속확률변수 세계에서는 특정 점의 확률은 항상 0이므로 오직 <strong>장막의 면적</strong>만이 방어 확률을 가집니다.`;
             } else {
                 document.getElementById('stat-last-pos').innerText = "-";
             }
@@ -695,7 +709,7 @@
             
             if(currentMode === 1) {
                 rewardDias = 5;
-                showRewardPopup(`연속 세계의 신비(적중률 0%)를 직접 관측하셨습니다!\n\n여왕의 연구 격려금으로 💎 ${rewardDias}개가 지급됩니다!`);
+                showRewardPopup(`연속 세계의 신비(단 한 점의 적중률 = 0%)를 직접 관측하셨습니다!\n\n여왕의 연구 격려금으로 💎 ${rewardDias}개가 지급됩니다!`);
             } else {
                 let ratio = (barrierHits / totalCasted) * 100;
                 let msg = "";
@@ -708,13 +722,13 @@
                     msg = `🥈 [명품 방어 성공!]\n적중 확률 ${ratio.toFixed(1)}% 달성! 장막을 통계학적으로 훌륭한 위치에 배치하여 우수한 방어율을 기록했습니다.\n\n우수 보상: 💎 ${rewardDias}개 지급!`;
                 } else if(ratio >= 20) {
                     rewardDias = 15;
-                    msg = `🥉 [우수 방어 성공]\n적중 확률 ${ratio.toFixed(1)}% 달성!\n\n💡 힌트: 기후가 온화할수록 데이터가 중앙에 뭉치고, 카오스일수록 넓게 퍼집니다. 현재 미션 지점인 ${currentMean} 부근으로 장막을 정밀하게 모아보세요!\n\n일반 보상: 💎 ${rewardDias}개 지급!`;
+                    msg = `🥉 [우수 방어 성공]\n적중 확률 ${ratio.toFixed(1)}% 달성!\n\n💡 힌트: 온화한 바람 상태에서는 중심지에 밀집하고 카오스 상태에서는 넓게 분산됩니다. 현재 미션 지점인 ${currentMean} 부근을 중심으로 장막을 배치해 보세요!\n\n일반 보상: 💎 ${rewardDias}개 지급!`;
                 } else if(ratio > 0) {
                     rewardDias = 5;
-                    msg = `🧱 [방어 취약]\n적중 확률이 ${ratio.toFixed(1)}%로 낮습니다. 번개는 여왕이 칙령을 내린 중심지(${currentMean}) 근처에 밀집되어 내립니다! 장막의 위치를 확인해 보세요.\n\n위로 보상: 💎 ${rewardDias}개 지급!`;
+                    msg = `🧱 [방어 취약]\n적중 확률이 ${ratio.toFixed(1)}%로 낮습니다. 번개는 여왕이 칙령을 내린 중심지(${currentMean}) 근처에 밀집되어 내립니다! 장막의 위치를 다시 파악해 보세요.\n\n위로 보상: 💎 ${rewardDias}개 지급!`;
                 } else {
                     rewardDias = 0;
-                    msg = `❌ [방어 실패]\n적중 확률이 0%입니다. 번개의 새로운 중심지인 ${currentMean}과 멀리 떨어진 엉뚱한 곳에 장막을 치셨습니다. 그래프 모양을 보고 다시 도전하세요!`;
+                    msg = `❌ [방어 실패]\n적중 확률이 0%입니다. 번개의 새로운 중심지인 ${currentMean} 지점과 너무 먼 곳에 장막을 치셨습니다. 그래프의 위치를 보고 다시 도전하세요!`;
                 }
                 
                 showRewardPopup(msg);
@@ -789,7 +803,7 @@
                 updateDiamondDisplay();
                 renderBarrierShop();
             } else {
-                alert("💎 다이아몬드가 부족합니다! 2단계 장막 실습방에서 번개를 더 고효율로 막아 보상을 확보하세요!");
+                alert("💎 다이아몬드가 부족합니다!");
             }
         }
 
@@ -838,22 +852,21 @@
                 updateDiamondDisplay();
                 renderAvatarShop();
             } else {
-                alert("💎 다이아몬드가 부족하여 의상을 구매할 수 없습니다! 높은 확률의 방어선으로 보상을 모아오세요!");
+                alert("💎 다이아몬드가 부족합니다!");
             }
         }
 
-        // 실시간 평균(m)과 표준편차(σ)의 변화를 이론 곡선 그래프에 반영하는 핵심 수학 함수
+        // 대시보드 내 정규분포 이론 곡선 드로잉 함수 (수정: 현재 m과 σ에 완벽 연동)
         function drawTheoryCurve() {
             const path = document.getElementById('theory-curve');
             let dStr = ""; const width = 380;
             
             for(let x = 0; x <= width; x++) {
                 let normX = (x / width) * 100;
-                // 정규분포 밀도 함수 공식 수식 반영
                 let exponent = -Math.pow(normX - currentMean, 2) / (2 * Math.pow(currentStdDev, 2));
                 let y = (1 / (currentStdDev * Math.sqrt(2 * Math.PI))) * Math.exp(exponent);
                 
-                // 시각적 가독성을 위해 기후 밀집도별 스케일 계수 조정
+                // 가독성을 위한 그래프 스케일 보정 계수
                 let scaleFactor = 3500;
                 if(currentStdDev === 5) scaleFactor = 1500;
                 if(currentStdDev === 25) scaleFactor = 6500;
@@ -865,6 +878,7 @@
             path.setAttribute("d", dStr);
         }
 
+        // 실시간 누적 히스토그램 드로잉 함수
         function updateChart() {
             const group = document.getElementById('bars-group');
             group.innerHTML = '';
